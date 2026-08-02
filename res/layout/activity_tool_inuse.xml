@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 사용 중인 Tool: 카드(이름/카테고리/상태 + 사용시작 + 공유 안내) + 반납하기 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/surface_white">
+
+    <include layout="@layout/view_common_header" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="6dp"
+        android:text="사용 중인 Tool" android:textSize="@dimen/text_title" android:textStyle="bold" android:textColor="@color/text_primary" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="5dp"
+        android:text="사용을 마쳤다면 반납해주세요" android:textSize="14sp" android:textColor="@color/text_secondary" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical" android:padding="@dimen/screen_padding">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp" app:cardElevation="0dp"
+            app:strokeColor="@color/divider" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:padding="15dp">
+                    <FrameLayout android:layout_width="50dp" android:layout_height="50dp" android:background="@drawable/bg_tool_icon_xl">
+                        <ImageView android:id="@+id/iuIcon" android:layout_width="25dp" android:layout_height="25dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_tool_wind" app:tint="@color/status_inuse"
+                            android:contentDescription="Tool" />
+                    </FrameLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="12dp" android:orientation="vertical">
+                        <TextView android:id="@+id/iuName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textSize="18sp" android:textStyle="bold" android:textColor="@color/text_primary" tools:text="국소배기 a" />
+                        <TextView android:id="@+id/iuCat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textSize="13sp" android:textColor="@color/text_secondary" tools:text="국소배기" />
+                    </LinearLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:paddingHorizontal="12dp" android:paddingVertical="5dp" android:background="@drawable/bg_status_inuse"
+                        android:text="사용중" android:textSize="12.5sp" android:textStyle="bold" android:textColor="@color/status_inuse" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="0.5dp" android:background="@color/divider" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:padding="15dp">
+                    <TextView android:layout_width="88dp" android:layout_height="wrap_content"
+                        android:text="사용 시작" android:textSize="13.5sp" android:textColor="@color/text_secondary" />
+                    <TextView android:id="@+id/iuStart" android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:gravity="end" android:textSize="14.5sp" android:textStyle="bold"
+                        android:textColor="@color/text_primary" tools:text="오늘 13:40" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="14dp" android:padding="13dp"
+            android:background="@drawable/bg_info_blue">
+            <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_info"
+                app:tint="@color/accent_blue" android:contentDescription="안내" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:text="부서 공유 장비예요. 다른 분이 반납할 수도 있어요."
+                android:textSize="13sp" android:textColor="@color/accent_blue_dark" android:lineSpacingExtra="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="@dimen/screen_padding" android:paddingBottom="16dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnBack"
+            android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="10dp"
+            android:insetTop="0dp" android:insetBottom="0dp" app:cornerRadius="26dp"
+            app:backgroundTint="@color/surface_field" app:icon="@drawable/ic_chevron_left"
+            app:iconTint="@color/accent_blue" app:iconPadding="0dp" android:contentDescription="뒤로가기" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnReturn"
+            style="@style/Button.Primary" android:layout_width="0dp" android:layout_weight="1" android:text="반납하기" />
+    </LinearLayout>
+</LinearLayout>

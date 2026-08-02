@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Delivery-Tool 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css" />
+<style>
+  body{margin:0;background:#EEF1F5;padding:18px 0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .cf-root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif}
+  .glass{background:rgba(255,255,255,0.72);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,0.9);box-shadow:0 6px 18px rgba(20,30,50,0.12), inset 0 1px 0 rgba(255,255,255,0.85)}
+  .cf-ic{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#33333A;user-select:none}
+  .cf-screen{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+  .cf-screen.on{display:flex}
+  .cf-card{background:#fff;border:1.5px solid #E7EBF1;border-radius:14px;padding:11px 8px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .12s ease;text-align:center}
+  .cf-slot{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#F2F2F7}
+  .cf-node{cursor:pointer}
+  .cf-chev{opacity:0;animation:cf-flow 1.5s linear infinite}
+  @keyframes cf-flow{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+  .cf-pulse{transform-box:fill-box;transform-origin:center;animation:cf-pulse 1.9s ease-out infinite}
+  @keyframes cf-pulse{0%{transform:scale(.55);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+  .cf-btn{height:52px;border-radius:16px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:background .15s,color .15s}
+  .cf-back{width:52px;height:52px;flex:none;border-radius:50%;background:#F2F2F7;color:#007AFF;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .cf-seg{flex:1;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:600;color:#55555C;cursor:pointer;user-select:none}
+  .cf-seg.on{background:#fff;color:#1C1C1E;box-shadow:0 1px 3px rgba(20,30,50,.12)}
+  .cf-chip{flex:none;height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;background:#F2F2F7;color:#55555C;cursor:pointer;user-select:none;white-space:nowrap}
+  .cf-chip.on{background:#007AFF;color:#fff}
+  .cf-lrow{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
+  .cf-selbtn{flex:none;height:29px;padding:0 12px;border-radius:15px;font-size:12.5px;font-weight:600;display:flex;align-items:center}
+  .cf-sheetup{animation:cf-up .22s ease-out}
+  @keyframes cf-up{from{transform:translateY(12px);opacity:.4}to{transform:translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+<!-- ============================================================
+     Delivery-Tool 연결 프로토타입 (v4)
+     Tool 선택 → 사용현황(지도/리스트·하단 상세) → 배송/예약/수령/사용중/반납 → 완료
+     동작·비주얼 참고용. 실앱은 DELIVERY_TOOL_SPEC.md 기준으로 구현.
+     ============================================================ -->
+<div class="cf-root" style="max-width:380px;margin:0 auto">
+  <div style="background:#D9DBE1;border-radius:26px;padding:8px">
+  <div style="background:#fff;border-radius:20px;overflow:hidden;height:648px;display:flex;flex-direction:column;position:relative">
+
+    <div style="background:linear-gradient(180deg,#FFFFFF 0%,#EEF2F7 100%);z-index:2">
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 12px">
+        <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px"><span style="font-size:16px;line-height:1">📍</span><span style="font-size:13.5px;font-weight:500;color:#1C1C1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">민경님, 현재 위치는 <span style="color:#007AFF;font-weight:600">서버 1</span>이에요</span></div>
+        <div class="cf-ic glass"><i class="ti ti-settings" style="font-size:19px"></i></div>
+        <div class="cf-ic glass"><i class="ti ti-home" style="font-size:19px"></i></div>
+      </div>
+    </div>
+
+    <div id="cf-stage" style="flex:1;position:relative">
+
+      <div class="cf-screen on" id="scr-select">
+        <div style="padding:6px 16px 8px">
+          <div style="font-size:21px;font-weight:700;letter-spacing:-.4px;color:#1C1C1E">원하는 Tool을 선택하세요</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px"><span style="font-size:12px;font-weight:600;color:#248A3D;background:#E4F7EA;padding:4px 10px;border-radius:8px">요청 가능 로봇 3대</span><div id="cf-statusbtn" class="glass" role="button" style="height:34px;padding:0 13px;display:flex;align-items:center;gap:5px;border-radius:17px;font-size:13px;font-weight:600;color:#1C1C1E;cursor:pointer">Tool 사용 현황<i class="ti ti-chevron-right" style="font-size:14px;color:#8A8A8E"></i></div></div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:10px 16px 8px"><div id="cf-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px"></div></div>
+        <div style="border-top:0.5px solid #EDEDF0;padding:13px 16px 16px">
+          <div class="cf-slot" style="width:100%"><div id="cf-selic" style="width:30px;height:30px;flex:none;border-radius:9px;background:#EAF2FF;display:flex;align-items:center;justify-content:center"><i class="ti ti-tool" style="font-size:17px;color:#007AFF"></i></div><div style="flex:1;min-width:0"><div style="font-size:11px;color:#6B7280">선택한 Tool</div><div id="cf-selname" style="font-size:15px;color:#AEB2BA">선택</div></div><span id="cf-selbadge" style="display:none;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px"></span></div>
+          <div style="display:flex;gap:10px;margin-top:12px"><div class="cf-back"><i class="ti ti-chevron-left" style="font-size:22px"></i></div><div id="cf-selcta" class="cf-btn" style="flex:1;background:#E4E8EE;color:#AEB2BA;cursor:not-allowed">Tool을 선택하세요</div></div>
+        </div>
+      </div>
+
+      <div class="cf-screen" id="scr-status">
+        <div style="padding:6px 16px 8px"><div style="font-size:21px;font-weight:700;color:#1C1C1E">Tool 사용 현황</div></div>
+        <div style="padding:0 16px 8px"><div style="display:flex;background:#EDEFF3;border-radius:10px;padding:3px;gap:3px"><div class="cf-seg on" data-sv="map"><i class="ti ti-map-2" style="font-size:15px"></i>지도</div><div class="cf-seg" data-sv="list"><i class="ti ti-list" style="font-size:15px"></i>리스트</div></div></div>
+        <div id="cf-schips" style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px"></div>
+        <div style="flex:1;position:relative;background:#E9ECF1">
+          <div id="cf-smap" style="position:absolute;inset:0">
+            <svg id="st-svg" viewBox="0 0 340 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block">
+              <g fill="#DEE3EA"><rect x="18" y="30" width="90" height="60" rx="8"/><rect x="128" y="24" width="115" height="50" rx="8"/><rect x="205" y="105" width="112" height="58" rx="8"/><rect x="26" y="115" width="80" height="64" rx="8"/><rect x="118" y="165" width="92" height="58" rx="8"/></g>
+              <g stroke="#D2D8E1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 90 L160 76 L280 104"/><path d="M160 76 L100 158 L250 172"/><path d="M100 158 L70 196 L175 206 L250 172"/></g>
+              <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 90 L160 76 L280 104"/><path d="M160 76 L100 158 L250 172"/><path d="M100 158 L70 196 L175 206 L250 172"/></g>
+              <g id="st-markers"></g>
+            </svg>
+          </div>
+          <div id="cf-slist" style="display:none;position:absolute;inset:0;overflow:auto;padding:0 16px 8px"><div style="background:#fff;border:1px solid #E9EDF2;border-radius:14px;overflow:hidden;margin-top:2px"><div id="st-list"></div></div></div>
+          <div id="st-detail" style="display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.18);padding:12px 14px;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:11px"><div id="sd-ic" style="width:40px;height:40px;flex:none;border-radius:12px;background:#EFEFF2;display:flex;align-items:center;justify-content:center"><i class="ti ti-wind" style="font-size:21px"></i></div><div style="flex:1;min-width:0"><div id="sd-name" style="font-size:16px;font-weight:700;color:#1C1C1E"></div><div id="sd-sub" style="font-size:12.5px;color:#8A8A8E;margin-top:1px"></div></div><span id="sd-badge" style="flex:none;font-size:12px;font-weight:600;padding:5px 11px;border-radius:9px"></span><div id="sd-close" style="width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;color:#B0B4BD;cursor:pointer"><i class="ti ti-x" style="font-size:18px"></i></div></div>
+            <div id="sd-act" class="cf-btn" style="height:46px;font-size:16px"></div>
+          </div>
+        </div>
+        <div style="border-top:0.5px solid #EDEDF0;padding:12px 16px 16px;display:flex;align-items:center;gap:10px"><div id="st-back" class="cf-back"><i class="ti ti-chevron-left" style="font-size:22px"></i></div><div style="flex:1;font-size:13px;color:#8A8A8E">Tool을 탭하면 아래에 상세·액션이 떠요</div></div>
+      </div>
+
+      <div class="cf-screen" id="scr-map">
+        <div style="padding:6px 16px 8px"><div id="ms-title" style="font-size:21px;font-weight:700;letter-spacing:-.4px;color:#1C1C1E">배송지를 선택해주세요</div></div>
+        <div style="flex:1;position:relative;background:#E9ECF1">
+          <div id="ms-dd" class="glass" role="button" style="display:none;position:absolute;top:10px;left:12px;right:12px;z-index:6;height:44px;padding:0 14px;align-items:center;gap:8px;border-radius:13px;font-size:13.5px;color:#5A5A60;cursor:pointer"><i class="ti ti-map-search" style="font-size:16px;color:#33333A"></i><span id="ms-ddlbl" style="flex:1;text-align:left">정류장 검색 또는 선택</span><i class="ti ti-chevron-down" style="font-size:15px"></i></div>
+          <div id="ms-list" style="display:none;position:absolute;top:58px;left:12px;right:12px;z-index:7;background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.16)"><div style="padding:8px 10px;border-bottom:0.5px solid #EDEDF0"><input id="ms-search" placeholder="검색" style="width:100%;height:32px;border:none;background:#F2F2F7;border-radius:9px;padding:0 11px;font-size:14px;outline:none"/></div><div id="ms-rows" style="max-height:180px;overflow:auto"></div></div>
+          <svg id="ms-svg" viewBox="0 0 340 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block">
+            <g fill="#DEE3EA"><rect x="18" y="30" width="90" height="64" rx="8"/><rect x="128" y="24" width="115" height="52" rx="8"/><rect x="205" y="110" width="112" height="60" rx="8"/><rect x="26" y="120" width="80" height="66" rx="8"/><rect x="118" y="170" width="92" height="60" rx="8"/></g>
+            <g stroke="#D2D8E1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 95 L160 80 L280 110"/><path d="M160 80 L100 165 L250 180"/><path d="M100 165 L70 205 L175 215 L250 180"/><path d="M280 110 L250 180"/></g>
+            <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 95 L160 80 L280 110"/><path d="M160 80 L100 165 L250 180"/><path d="M100 165 L70 205 L175 215 L250 180"/><path d="M280 110 L250 180"/></g>
+            <g id="ms-route" fill="none"></g><g id="ms-chevs"></g><g id="ms-nodes"></g><g id="ms-robot"></g><g id="ms-tool"></g>
+          </svg>
+        </div>
+        <div style="border-top:0.5px solid #EDEDF0;padding:12px 16px 16px">
+          <div id="ms-usetime" style="display:none;align-items:center;gap:7px;padding:9px 12px;background:#EFEFF2;border-radius:11px;margin-bottom:11px"><i class="ti ti-clock-hour-4" style="font-size:15px;color:#8A8A8E"></i><span style="font-size:12.5px;color:#6B7280">사용 시작</span><span id="ms-usetval" style="margin-left:auto;font-size:13.5px;font-weight:600;color:#1C1C1E">오늘 13:40</span></div>
+          <div style="display:flex;align-items:stretch;gap:9px"><div class="cf-slot"><div id="ms-icA" style="width:28px;height:28px;flex:none;border-radius:8px;background:#EAF2FF;display:flex;align-items:center;justify-content:center"><i class="ti ti-wind" style="font-size:16px;color:#007AFF"></i></div><div style="min-width:0"><div id="ms-lblA" style="font-size:11px;color:#6B7280">선택한 Tool</div><div id="ms-valA" style="font-size:15px;color:#1C1C1E;font-weight:500">국소배기 a</div></div></div><div style="display:flex;align-items:center;color:#B0B4BD"><i class="ti ti-arrow-right" style="font-size:18px"></i></div><div class="cf-slot"><span id="ms-dotB" style="width:10px;height:10px;border-radius:50%;flex:none;background:#007AFF"></span><div style="min-width:0"><div id="ms-lblB" style="font-size:11px;color:#6B7280">도착지</div><div id="ms-valB" style="font-size:15px;color:#AEB2BA">선택</div></div></div></div>
+          <div style="display:flex;gap:10px;margin-top:14px"><div id="ms-back" class="cf-back"><i class="ti ti-chevron-left" style="font-size:22px"></i></div><div id="ms-cta" class="cf-btn" style="flex:1;background:#E4E8EE;color:#AEB2BA;cursor:not-allowed">요청하기</div></div>
+        </div>
+      </div>
+
+      <div class="cf-screen" id="scr-inuse">
+        <div style="padding:6px 16px 4px"><div style="font-size:21px;font-weight:700;color:#1C1C1E">사용 중인 Tool</div><div style="font-size:14px;color:#6B7280;margin-top:5px">사용을 마쳤다면 반납해주세요</div></div>
+        <div style="flex:1;padding:14px 16px">
+          <div style="background:#fff;border:1px solid #E9EDF2;border-radius:16px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:12px;padding:15px"><div style="width:50px;height:50px;flex:none;border-radius:14px;background:#EFEFF2;display:flex;align-items:center;justify-content:center"><i class="ti ti-wind" style="font-size:25px;color:#8A8A8E"></i></div><div style="flex:1"><div id="iu-name" style="font-size:18px;font-weight:700;color:#1C1C1E">국소배기 a</div><div style="font-size:13px;color:#8A8A8E;margin-top:2px">국소배기</div></div><span style="font-size:12.5px;font-weight:600;color:#5F5F66;background:#EFEFF2;padding:5px 12px;border-radius:9px">사용중</span></div>
+            <div style="border-top:0.5px solid #EDEDF0;display:flex;align-items:center;padding:12px 15px"><span style="flex:none;width:88px;font-size:13.5px;color:#8A8A8E">사용 시작</span><span id="iu-start" style="flex:1;text-align:right;font-size:14.5px;font-weight:600;color:#1C1C1E">오늘 13:40</span></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:12px 14px;background:#EAF2FF;border-radius:12px"><i class="ti ti-info-circle" style="font-size:17px;color:#007AFF;margin-top:1px"></i><span style="font-size:13px;color:#0A66C2;line-height:1.5">부서 공유 장비예요. 다른 분이 반납할 수도 있어요.</span></div>
+        </div>
+        <div style="padding:0 16px 16px;display:flex;gap:10px"><div id="iu-back" class="cf-back"><i class="ti ti-chevron-left" style="font-size:22px"></i></div><div id="iu-return" class="cf-btn" style="flex:1;background:#007AFF;color:#fff">반납하기</div></div>
+      </div>
+
+      <div class="cf-screen" id="scr-done">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px"><svg width="92" height="92" viewBox="0 0 96 96"><circle cx="48" cy="48" r="34" fill="#34C759"/><path id="done-check" d="M34 49 L44 59 L63 39" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="font-size:22px;font-weight:700;color:#1C1C1E;margin-top:20px">반납 요청이 완료됐어요</div><div style="font-size:14.5px;color:#6B7280;margin-top:8px;line-height:1.5">이제 두셔도 돼요.<br>로봇이 알아서 반납할게요.</div></div>
+        <div style="padding:0 16px 16px"><div id="done-home" class="cf-btn" style="background:#007AFF;color:#fff">홈으로</div></div>
+      </div>
+
+    </div>
+  </div>
+  </div>
+</div>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var ST={avail:{l:'사용가능',c:'#248A3D',dot:'#34C759',bg:'#E4F7EA'},reserved:{l:'예약중',c:'#9A6200',dot:'#F59F00',bg:'#FDF0DC'},ready:{l:'수령대기',c:'#0A66C2',dot:'#007AFF',bg:'#EAF2FF'},inuse:{l:'사용중',c:'#5F5F66',dot:'#8A8A8E',bg:'#EFEFF2'},returning:{l:'반납중',c:'#4A47B8',dot:'#5856D6',bg:'#EDECFB'}};
+  var CAT={'국소배기':'wind','툴박스':'toolbox','RF cal':'antenna'};
+  var TOOLS=[{n:'국소배기 a',cat:'국소배기',s:'avail',x:120,y:118},{n:'국소배기 b',cat:'국소배기',s:'inuse',used:'오늘 13:40',x:240,y:145},{n:'국소배기 c',cat:'국소배기',s:'reserved',mine:1,x:95,y:188},{n:'국소배기 d',cat:'국소배기',s:'avail',x:285,y:100},{n:'국소배기 e',cat:'국소배기',s:'ready',x:168,y:82},{n:'툴박스 a',cat:'툴박스',s:'reserved',x:205,y:200},{n:'RF cal a',cat:'RF cal',s:'avail',x:70,y:150},{n:'툴박스 b',cat:'툴박스',s:'avail',x:150,y:232},{n:'툴박스 c',cat:'툴박스',s:'returning',x:255,y:178}];
+  var NODES=[{id:'n1',n:'로비',x:60,y:95},{id:'n2',n:'R&D동',x:160,y:80},{id:'n3',n:'물류창고',x:280,y:110},{id:'n4',n:'식당',x:100,y:165},{id:'n5',n:'주차장',x:250,y:180},{id:'n6',n:'정문',x:175,y:215},{id:'n7',n:'연구2동',x:70,y:205}];
+  var EDGES=[['n1','n2'],['n2','n3'],['n2','n4'],['n4','n5'],['n4','n7'],['n7','n6'],['n6','n5'],['n3','n5']];
+  var RETURN={n1:1,n3:1,n5:1,n6:1},AVAIL={n1:1,n3:0,n5:1,n6:0},FAV={n2:1,n6:1};
+  var BLUE='#007AFF',AMBER='#F59F00',PUR='#5856D6',RET='#12B886',RET_D='#0B7A57';
+  var ADJ={};NODES.forEach(function(n){ADJ[n.id]=[];});EDGES.forEach(function(e){ADJ[e[0]].push(e[1]);ADJ[e[1]].push(e[0]);});
+  function byId(id){for(var i=0;i<NODES.length;i++)if(NODES[i].id===id)return NODES[i];}
+  function d2(a,b){var p=byId(a),q=byId(b);return Math.hypot(p.x-q.x,p.y-q.y);}
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function shortest(s,t){var D={},P={},vis={},Q=NODES.map(function(n){return n.id;});NODES.forEach(function(n){D[n.id]=1e9;});D[s]=0;while(Q.length){Q.sort(function(a,b){return D[a]-D[b];});var u=Q.shift();if(u===t)break;vis[u]=1;ADJ[u].forEach(function(v){if(vis[v])return;var nd=D[u]+d2(u,v);if(nd<D[v]){D[v]=nd;P[v]=u;}});}var path=[t],c=t;while(c!==s){c=P[c];path.unshift(c);}return path;}
+  function ptsFrom(ids,frac){var pts=ids.map(byId),tot=0,segs=[];for(var i=0;i<pts.length-1;i++){var L=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y);segs.push(L);tot+=L;}var target=tot*frac,acc=0;for(var j=0;j<segs.length;j++){if(acc+segs[j]>=target){var t=(target-acc)/segs[j];var rp={x:pts[j].x+(pts[j+1].x-pts[j].x)*t,y:pts[j].y+(pts[j+1].y-pts[j].y)*t};var out=[rp];for(var k=j+1;k<pts.length;k++)out.push({x:pts[k].x,y:pts[k].y});return out;}acc+=segs[j];}return [{x:pts[pts.length-1].x,y:pts[pts.length-1].y}];}
+  function chip(cx,by,text,bg,fg,bd){var w=Math.max(30,text.length*10.5+14),h=19,g=el('g',{});var rc=el('rect',{x:cx-w/2,y:by-h,width:w,height:h,rx:6,fill:bg});if(bd){rc.setAttribute('stroke',bd);rc.setAttribute('stroke-width','0.75');}g.appendChild(rc);var t=el('text',{x:cx,y:by-h/2+4,'text-anchor':'middle','font-size':'10.5',fill:fg,'font-weight':'600'});t.textContent=text;g.appendChild(t);return g;}
+  function showScreen(id){document.querySelectorAll('.cf-screen').forEach(function(s){s.classList.toggle('on',s.id===id);});}
+
+  var sel=-1, mode='dest', tool=null, dest='n6', ret=null, TOOL_LOC='n3', ORIGIN='n7', mapBackTo='select';
+
+  var ACT={avail:{l:'배송 요청',bg:BLUE,fg:'#fff',go:function(){enterMap('dest','select');}},inuse:{l:'반납 요청',bg:BLUE,fg:'#fff',go:function(){document.getElementById('iu-name').textContent=tool.n;document.getElementById('iu-start').textContent=tool.used||'오늘 13:40';showScreen('scr-inuse');}},ready:{l:'수령 확인',bg:BLUE,fg:'#fff',go:function(){enterMap('pickup','select');}},reserved:{l:'현황 보기',bg:BLUE,fg:'#fff',go:function(){enterMap('reserved','select');}},returning:{l:'반납 중',bg:'#E4E8EE',fg:'#AEB2BA',go:null}};
+  var grid=document.getElementById('cf-grid');
+  function renderGrid(){grid.innerHTML='';TOOLS.forEach(function(tl,i){var st=ST[tl.s],on=sel===i,icon=CAT[tl.cat]||'box';var c=document.createElement('div');c.className='cf-card';if(on){c.style.border='2px solid #007AFF';c.style.background='#EAF2FF';}c.innerHTML='<div style="width:30px;height:30px;border-radius:9px;background:'+st.bg+';display:flex;align-items:center;justify-content:center"><i class="ti ti-'+icon+'" style="font-size:17px;color:'+st.dot+'"></i></div><div style="font-size:13.5px;font-weight:600;color:#1C1C1E;line-height:1.2">'+tl.n+'</div><div style="font-size:11.5px;font-weight:600;color:'+st.c+'">'+st.l+'</div>';c.addEventListener('click',function(){sel=i;tool=tl;renderGrid();updateSel();});grid.appendChild(c);});}
+  function updateSel(){var nm=document.getElementById('cf-selname'),cta=document.getElementById('cf-selcta'),bd=document.getElementById('cf-selbadge'),ic=document.getElementById('cf-selic').querySelector('i'),icw=document.getElementById('cf-selic');if(sel<0){nm.textContent='선택';nm.style.color='#AEB2BA';bd.style.display='none';cta.textContent='Tool을 선택하세요';cta.style.background='#E4E8EE';cta.style.color='#AEB2BA';cta.style.cursor='not-allowed';cta.onclick=null;ic.className='ti ti-tool';ic.style.color='#007AFF';icw.style.background='#EAF2FF';return;}var st=ST[tool.s],a=ACT[tool.s];nm.textContent=tool.n;nm.style.color='#1C1C1E';ic.className='ti ti-'+(CAT[tool.cat]||'box');ic.style.color=st.dot;icw.style.background=st.bg;bd.style.display='inline-block';bd.textContent=st.l;bd.style.background=st.bg;bd.style.color=st.c;cta.textContent=a.l;cta.style.background=a.bg;cta.style.color=a.fg;cta.style.cursor=a.go?'pointer':'not-allowed';cta.onclick=a.go||null;}
+  function enterToolAction(tl){sel=TOOLS.indexOf(tl);tool=tl;renderGrid();updateSel();var a=ACT[tl.s];if(a.go)a.go();}
+
+  var gNodes=document.getElementById('ms-nodes'),gRoute=document.getElementById('ms-route'),gChev=document.getElementById('ms-chevs'),gRobot=document.getElementById('ms-robot'),gTool=document.getElementById('ms-tool');
+  var PIN='M0 0 C -6 -10 -11 -16 -11 -26 A 11 11 0 1 1 11 -26 C 11 -16 6 -10 0 0 Z';
+  function enterMap(m,from){mode=m;mapBackTo=from||'select';if((m==='reserved'||m==='pickup')&&!dest)dest='n6';if(m==='return')ret=null;closeMList();renderMap();renderSheet();showScreen('scr-map');}
+  function renderMap(){gNodes.innerHTML='';gRoute.innerHTML='';gChev.innerHTML='';gRobot.innerHTML='';gTool.innerHTML='';
+    if(mode==='reserved'){var app=shortest(ORIGIN,TOOL_LOC);var pts=ptsFrom(app,0.45);var s=pts.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');gRoute.appendChild(el('polyline',{points:s,stroke:'#fff','stroke-width':9,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'}));gRoute.appendChild(el('polyline',{points:s,stroke:'#AAB0BA','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'}));var seq=0;for(var k=0;k<pts.length-1;k++){var p=pts[k],q=pts[k+1];var dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;var n=Math.max(1,Math.round(len/34));for(var i=1;i<=n;i++){var t=i/(n+1),px=p.x+dx*t,py=p.y+dy*t;var c=el('path',{class:'cf-chev',d:'M-4 -5 L3 0 L-4 5',fill:'none',stroke:'#5A616C','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate('+px+' '+py+') rotate('+ang+')'});c.style.animationDelay=(seq*.14)+'s';seq++;gChev.appendChild(c);}}var tl2=byId(TOOL_LOC);gTool.appendChild(el('rect',{x:tl2.x-12,y:tl2.y-11,width:24,height:20,rx:6,fill:AMBER,stroke:'#fff','stroke-width':1.5}));gTool.appendChild(chip(tl2.x,tl2.y-18,tool?tool.n:'Tool',AMBER,'#fff',null));var rb=pts[0];gRobot.appendChild(el('rect',{x:rb.x-12,y:rb.y-10,width:24,height:20,rx:6,fill:PUR,stroke:'#fff','stroke-width':1.5}));gRobot.appendChild(el('circle',{cx:rb.x-4,cy:rb.y-1,r:2,fill:'#fff'}));gRobot.appendChild(el('circle',{cx:rb.x+4,cy:rb.y-1,r:2,fill:'#fff'}));}
+    if(mode==='pickup'){var pd=byId(dest);gTool.appendChild(el('circle',{cx:pd.x,cy:pd.y,r:12,fill:'none',stroke:BLUE,'stroke-width':2.5,class:'cf-pulse'}));gTool.appendChild(el('rect',{x:pd.x-12,y:pd.y-11,width:24,height:20,rx:6,fill:BLUE,stroke:'#fff','stroke-width':1.5}));gTool.appendChild(chip(pd.x,pd.y-18,'도착 · '+(tool?tool.n:'Tool'),BLUE,'#fff',null));}
+    NODES.forEach(function(nd){var g=el('g',{class:'cf-node'});var isDest=(mode==='dest'||mode==='reserved'||mode==='pickup')&&nd.id===dest;var isRet=mode==='return'&&nd.id===ret;
+      if(isDest){g.appendChild(el('path',{d:PIN,fill:BLUE,stroke:'#fff','stroke-width':1.5,transform:'translate('+nd.x+' '+nd.y+')'}));g.appendChild(el('circle',{cx:nd.x,cy:nd.y-26,r:4.5,fill:'#fff'}));g.appendChild(chip(nd.x,nd.y-42,'도착지 · '+nd.n,BLUE,'#fff',null));}
+      else if(isRet){g.appendChild(el('path',{d:PIN,fill:RET,stroke:'#fff','stroke-width':1.5,transform:'translate('+nd.x+' '+nd.y+')'}));g.appendChild(el('circle',{cx:nd.x,cy:nd.y-26,r:4.5,fill:'#fff'}));g.appendChild(chip(nd.x,nd.y-42,'반납지 · '+nd.n,RET,'#fff',null));}
+      else if(mode==='return'&&RETURN[nd.id]){if(AVAIL[nd.id]){g.appendChild(el('circle',{cx:nd.x,cy:nd.y,r:8,fill:'#fff',stroke:RET,'stroke-width':2.5}));g.appendChild(el('circle',{cx:nd.x,cy:nd.y,r:3,fill:RET}));g.appendChild(chip(nd.x,nd.y-14,'반납소 · '+nd.n,'#E7F7F0',RET_D,'#B7E7D6'));}else{g.appendChild(el('circle',{cx:nd.x,cy:nd.y,r:8,fill:'#F2F2F4',stroke:'#9AA0A8','stroke-width':2,'stroke-dasharray':'2 2.5'}));g.appendChild(chip(nd.x,nd.y-14,'사용중 · '+nd.n,'#EFEFF2','#6B7280','#DEDEE3'));}}
+      else if(mode==='dest'){g.appendChild(el('circle',{cx:nd.x,cy:nd.y,r:6,fill:'#fff',stroke:'#98A2B3','stroke-width':2}));g.appendChild(chip(nd.x,nd.y-11,nd.n,'#fff','#3C4250','#D5DAE3'));}
+      else{g.appendChild(el('circle',{cx:nd.x,cy:nd.y,r:5,fill:'#fff',stroke:'#B4BAC4','stroke-width':1.8}));}
+      g.addEventListener('click',function(){onNode(nd.id);});gNodes.appendChild(g);});}
+  function onNode(id){if(mode==='dest'){dest=(dest===id?null:id);renderMap();renderSheet();}else if(mode==='return'){if(!RETURN[id]||!AVAIL[id])return;ret=(ret===id?null:id);renderMap();renderSheet();}}
+  function setCTA(label,on,bg,fg,fn){var cta=document.getElementById('ms-cta');cta.textContent=label;cta.style.background=on?bg:'#E4E8EE';cta.style.color=on?fg:'#AEB2BA';cta.style.cursor=on?'pointer':'not-allowed';cta.onclick=on?fn:null;}
+  function renderSheet(){var lblA=document.getElementById('ms-lblA'),valA=document.getElementById('ms-valA'),lblB=document.getElementById('ms-lblB'),valB=document.getElementById('ms-valB'),dotB=document.getElementById('ms-dotB'),back=document.getElementById('ms-back'),title=document.getElementById('ms-title'),dd=document.getElementById('ms-dd'),ut=document.getElementById('ms-usetime'),icAi=document.getElementById('ms-icA').querySelector('i');
+    icAi.className='ti ti-'+(tool?(CAT[tool.cat]||'box'):'wind');valA.textContent=tool?tool.n:'국소배기 a';back.onclick=function(){showScreen(mapBackTo==='inuse'?'scr-inuse':'scr-select');};
+    dd.style.display=(mode==='dest'||mode==='return')?'flex':'none';document.getElementById('ms-ddlbl').textContent=mode==='return'?'반납소 검색 또는 선택':'정류장 검색 또는 선택';closeMList();
+    ut.style.display=mode==='return'?'flex':'none';if(mode==='return')document.getElementById('ms-usetval').textContent=(tool&&tool.used)||'오늘 13:40';
+    if(mode==='dest'){title.textContent='배송지를 선택해주세요';lblA.textContent='선택한 Tool';lblB.textContent='도착지';dotB.style.background=BLUE;valB.textContent=dest?byId(dest).n:'선택';valB.style.color=dest?'#1C1C1E':'#AEB2BA';setCTA('요청하기',!!dest,BLUE,'#fff',function(){enterMap('reserved','select');});}
+    else if(mode==='reserved'){title.textContent='로봇이 tool을 가지러 가고 있어요';lblA.textContent='요청 Tool';lblB.textContent='도착지';dotB.style.background=BLUE;valB.textContent=byId(dest).n;valB.style.color='#1C1C1E';setCTA('취소하기',true,'#FDE7E7','#E5322B',function(){sel=-1;tool=null;renderGrid();updateSel();showScreen('scr-select');});}
+    else if(mode==='pickup'){title.textContent='Tool이 도착했어요';lblA.textContent='수령 Tool';lblB.textContent='도착지';dotB.style.background=BLUE;valB.textContent=byId(dest).n;valB.style.color='#1C1C1E';setCTA('수령 확인',true,BLUE,'#fff',function(){document.getElementById('iu-name').textContent=tool?tool.n:'국소배기 a';document.getElementById('iu-start').textContent=(tool&&tool.used)||'오늘 13:40';showScreen('scr-inuse');});}
+    else if(mode==='return'){title.textContent='반납할 장소를 선택해주세요';lblA.textContent='반납 Tool';lblB.textContent='반납지';dotB.style.background=RET;valB.textContent=ret?byId(ret).n:'선택';valB.style.color=ret?'#1C1C1E':'#AEB2BA';setCTA('반납 요청',!!ret,BLUE,'#fff',function(){showDone();});}
+  }
+  var mListOpen=false;
+  function closeMList(){mListOpen=false;document.getElementById('ms-list').style.display='none';}
+  function renderMList(){var rows=document.getElementById('ms-rows');rows.innerHTML='';var q=(document.getElementById('ms-search').value||'').trim();var arr=NODES.filter(function(n){if(mode==='return'&&!RETURN[n.id])return false;return !q||n.n.indexOf(q)>=0;});arr.sort(function(a,b){if(mode==='return'){var av=(AVAIL[b.id]?1:0)-(AVAIL[a.id]?1:0);if(av)return av;}return (FAV[b.id]?1:0)-(FAV[a.id]?1:0);});
+    arr.forEach(function(nd,idx){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;'+(idx<arr.length-1?'border-bottom:0.5px solid #EDEDF0;':'');
+      var star=document.createElement('div');star.style.cssText='width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:'+(FAV[nd.id]?'#FF9F0A':'#C7C7CC');star.innerHTML='<i class="ti ti-star" style="font-size:17px"></i>';star.onclick=function(e){e.stopPropagation();FAV[nd.id]=!FAV[nd.id];renderMList();};
+      var occ=(mode==='return'&&!AVAIL[nd.id]);
+      var name=document.createElement('div');name.style.cssText='flex:1;min-width:0;font-size:14.5px;color:'+(occ?'#AEB2BA':'#1C1C1E')+';cursor:'+(occ?'default':'pointer');name.textContent=nd.n;
+      var selb=document.createElement('div');selb.className='cf-selbtn';var on=(mode==='dest'?dest:ret)===nd.id;
+      if(occ){selb.textContent='사용중';selb.style.background='#EFEFF2';selb.style.color='#9AA0A8';}
+      else if(on){selb.textContent=mode==='return'?'반납지':'도착';selb.style.background=(mode==='return'?RET:BLUE);selb.style.color='#fff';selb.onclick=function(e){e.stopPropagation();if(mode==='dest')dest=null;else ret=null;renderMap();renderSheet();};}
+      else{selb.textContent='선택';selb.style.background=(mode==='return'?'#E7F7F0':'#EAF2FF');selb.style.color=(mode==='return'?RET_D:BLUE);selb.onclick=function(e){e.stopPropagation();if(mode==='dest')dest=nd.id;else ret=nd.id;closeMList();renderMap();renderSheet();};name.onclick=selb.onclick;}
+      row.appendChild(star);row.appendChild(name);row.appendChild(selb);rows.appendChild(row);});
+    if(!arr.length){var em=document.createElement('div');em.style.cssText='padding:16px;text-align:center;color:#9A9AA0;font-size:14px';em.textContent='결과가 없어요';rows.appendChild(em);}}
+  document.getElementById('ms-dd').addEventListener('click',function(){mListOpen=!mListOpen;document.getElementById('ms-list').style.display=mListOpen?'block':'none';if(mListOpen){renderMList();document.getElementById('ms-search').focus();}});
+  document.getElementById('ms-search').addEventListener('input',renderMList);
+
+  document.getElementById('iu-back').onclick=function(){showScreen('scr-select');};
+  document.getElementById('iu-return').onclick=function(){enterMap('return','inuse');};
+  function showDone(){showScreen('scr-done');var ck=document.getElementById('done-check');ck.style.transition='none';ck.style.strokeDasharray='42';ck.style.strokeDashoffset='42';void ck.getBoundingClientRect();ck.style.transition='stroke-dashoffset .5s .1s ease-out';ck.style.strokeDashoffset='0';}
+  document.getElementById('done-home').onclick=function(){sel=-1;tool=null;dest='n6';ret=null;renderGrid();updateSel();showScreen('scr-select');};
+
+  var stFilt='all',stView='map';var gStM=document.getElementById('st-markers');
+  var SORD=['all','avail','reserved','ready','inuse','returning'];
+  function stCount(k){return k==='all'?TOOLS.length:TOOLS.filter(function(t){return t.s===k;}).length;}
+  function renderChips(){var c=document.getElementById('cf-schips');c.innerHTML='';SORD.forEach(function(k){var lbl=k==='all'?'전체':ST[k].l;var e2=document.createElement('div');e2.className='cf-chip'+(stFilt===k?' on':'');e2.innerHTML=lbl+' <span style="opacity:.85">'+stCount(k)+'</span>';e2.onclick=function(){stFilt=k;renderChips();drawStM();renderStList();hideSD();};c.appendChild(e2);});}
+  function crate(g,x,y,col){g.appendChild(el('ellipse',{cx:x,cy:y+10,rx:10,ry:2.3,fill:'rgba(20,30,50,.2)'}));g.appendChild(el('rect',{x:x-12,y:y-11,width:24,height:20,rx:6,fill:col,stroke:'#fff','stroke-width':1.5}));g.appendChild(el('line',{x1:x-12,y1:y-3,x2:x+12,y2:y-3,stroke:'#fff','stroke-width':1.4}));}
+  function drawStM(){gStM.innerHTML='';TOOLS.forEach(function(t){if(stFilt!=='all'&&stFilt!==t.s)return;var st=ST[t.s];var g=el('g',{style:'cursor:pointer'});crate(g,t.x,t.y,st.dot);if(t.mine&&(t.s==='reserved'||t.s==='ready'))g.appendChild(chip(t.x,t.y-19,'내 Tool',BLUE,'#fff',null));g.addEventListener('click',function(e){e.stopPropagation();showSD(t);});gStM.appendChild(g);});}
+  function showSD(t){var st=ST[t.s],icon=CAT[t.cat]||'box';var ici=document.getElementById('sd-ic');ici.style.background=st.bg;var ii=ici.querySelector('i');ii.className='ti ti-'+icon;ii.style.color=st.dot;
+    var mine=t.mine&&(t.s==='reserved'||t.s==='ready');
+    document.getElementById('sd-name').innerHTML=t.n+(mine?' <span style="font-size:10px;font-weight:700;color:#007AFF;background:#EAF2FF;padding:1px 6px;border-radius:5px;vertical-align:middle">내 Tool</span>':'');
+    document.getElementById('sd-sub').textContent=t.cat+(t.s==='inuse'&&t.used?(' · '+t.used+'~ 사용중'):'');
+    var b=document.getElementById('sd-badge');b.textContent=st.l;b.style.color=st.c;b.style.background=st.bg;
+    var a=ACT[t.s],act=document.getElementById('sd-act');if(a.go){act.textContent=a.l;act.style.background=a.bg;act.style.color=a.fg;act.style.cursor='pointer';act.onclick=function(){hideSD();enterToolAction(t);};}else{act.textContent='반납 중이에요';act.style.background='#E4E8EE';act.style.color='#AEB2BA';act.style.cursor='default';act.onclick=null;}
+    var d=document.getElementById('st-detail');d.style.display='flex';d.classList.remove('cf-sheetup');void d.offsetWidth;d.classList.add('cf-sheetup');}
+  function hideSD(){document.getElementById('st-detail').style.display='none';}
+  document.getElementById('sd-close').onclick=hideSD;document.getElementById('st-svg').addEventListener('click',hideSD);
+  function renderStList(){var L=document.getElementById('st-list');L.innerHTML='';var arr=TOOLS.filter(function(t){return stFilt==='all'||t.s===stFilt;});arr.forEach(function(t,idx){var st=ST[t.s],icon=CAT[t.cat]||'box';var mine=t.mine&&(t.s==='reserved'||t.s==='ready');var sub=t.cat+(t.s==='inuse'&&t.used?(' · '+t.used+'~ 사용중'):'');var row=document.createElement('div');row.className='cf-lrow';row.style.borderBottom=idx<arr.length-1?'0.5px solid #EDEDF0':'none';if(mine)row.style.background='#F7FAFF';
+    row.innerHTML='<div style="width:34px;height:34px;flex:none;border-radius:10px;background:'+st.bg+';display:flex;align-items:center;justify-content:center"><i class="ti ti-'+icon+'" style="font-size:18px;color:'+st.dot+'"></i></div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:14.5px;font-weight:600;color:#1C1C1E">'+t.n+'</span>'+(mine?'<span style="font-size:10px;font-weight:700;color:#007AFF;background:#EAF2FF;padding:1px 6px;border-radius:5px">내 Tool</span>':'')+'</div><div style="font-size:12px;color:#8A8A8E">'+sub+'</div></div><span style="flex:none;font-size:11px;font-weight:600;color:'+st.c+';background:'+st.bg+';padding:3px 8px;border-radius:8px">'+st.l+'</span>'+(ACT[t.s].go?'<i class="ti ti-chevron-right" style="font-size:18px;color:#C4CAD2"></i>':'<span style="width:18px"></span>');
+    if(ACT[t.s].go)row.onclick=function(){enterToolAction(t);};else row.style.cursor='default';L.appendChild(row);});}
+  document.querySelectorAll('.cf-seg').forEach(function(s){s.addEventListener('click',function(){stView=s.dataset.sv;document.querySelectorAll('.cf-seg').forEach(function(x){x.classList.toggle('on',x.dataset.sv===stView);});document.getElementById('cf-smap').style.display=stView==='map'?'block':'none';document.getElementById('cf-slist').style.display=stView==='list'?'block':'none';hideSD();});});
+  document.getElementById('cf-statusbtn').addEventListener('click',function(){renderChips();drawStM();renderStList();hideSD();showScreen('scr-status');});
+  document.getElementById('st-back').onclick=function(){hideSD();showScreen('scr-select');};
+
+  renderGrid();updateSel();
+})();
+</script>
+</body>
+</html>

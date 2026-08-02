@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Delivery-Tool 색 토큰. Ride 패키지와 공통 + Tool 상태색. 충돌 시 기존 프로젝트 값 우선 확인. -->
+<resources>
+    <!-- 액센트 / CTA -->
+    <color name="accent_blue">#FF007AFF</color>
+    <color name="accent_blue_dark">#FF0A66C2</color>
+
+    <!-- 출발/사용가능(그린) -->
+    <color name="origin_green">#FF34C759</color>
+    <color name="origin_green_dark">#FF248A3D</color>
+
+    <!-- 취소/파괴적 -->
+    <color name="danger_red">#FFE5322B</color>
+    <color name="danger_red_bg">#FFFDE7E7</color>
+
+    <!-- 로봇/Tool -->
+    <color name="robot_purple">#FF5856D6</color>
+
+    <!-- 즐겨찾기 -->
+    <color name="favorite_gold">#FFFF9F0A</color>
+
+    <!-- Tool 상태 전용 -->
+    <color name="tool_amber">#FFF59F0A</color>          <!-- 예약중 dot / 크레이트 -->
+    <color name="tool_amber_bg">#FFFDF0DC</color>
+    <color name="tool_amber_text">#FF9A6200</color>
+    <color name="return_mint">#FF12B886</color>         <!-- 반납 강조 -->
+    <color name="return_mint_dark">#FF0B7A57</color>
+    <color name="return_mint_bg">#FFE7F7F0</color>
+    <color name="status_inuse">#FF8A8A8E</color>
+    <color name="status_inuse_bg">#FFEFEFF2</color>
+    <color name="status_returning">#FF5856D6</color>
+    <color name="status_returning_bg">#FFEDECFB</color>
+
+    <!-- 텍스트 -->
+    <color name="text_primary">#FF1C1C1E</color>
+    <color name="text_secondary">#FF8A8A8E</color>
+    <color name="text_muted">#FFB0B0B5</color>
+
+    <!-- 표면 -->
+    <color name="surface_white">#FFFFFFFF</color>
+    <color name="surface_field">#FFF2F2F7</color>
+    <color name="surface_page">#FFE9ECF1</color>
+    <color name="divider">#FFEDEDF0</color>
+    <color name="border">#FFD5DAE3</color>
+    <color name="icon_btn_bg">#FFE9E9EF</color>
+
+    <!-- 지도(커스텀 드로잉) -->
+    <color name="map_land">#FFE9ECF1</color>
+    <color name="map_block">#FFDEE3EA</color>
+    <color name="map_road_casing">#FFD2D8E1</color>
+    <color name="map_road">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool 지도 화면(공용): 배송지/예약중(가지러)/배송중/배송완료/반납지 를 mode 로 전환해 재사용.
+     타이틀·드롭다운 노출·시트 라벨·CTA·사용시작 노출은 코드에서 mode 별 지정. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/surface_white">
+
+    <include layout="@layout/view_common_header" />
+
+    <TextView
+        android:id="@+id/mapTitle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingVertical="6dp"
+        android:textSize="20sp" android:textStyle="bold" android:textColor="@color/text_primary"
+        tools:text="배송지를 선택해주세요" />
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+        <!-- 커스텀 지도 뷰 (노드/경로/크레이트/로봇/핀 직접 드로잉) -->
+        <FrameLayout
+            android:id="@+id/mapContainer"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@color/map_land" />
+
+        <!-- 상단 정류장/반납소 드롭다운 트리거 (mode=delivery/return 에서만 노출) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/searchBar"
+            android:layout_width="match_parent" android:layout_height="46dp"
+            android:layout_margin="12dp" app:cardCornerRadius="14dp" app:cardElevation="2dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="15dp">
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_search" app:tint="@color/text_secondary" android:contentDescription="검색" />
+                <TextView android:id="@+id/searchHint" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="9dp"
+                    android:text="정류장 검색 또는 선택" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_chevron_down" app:tint="@color/text_secondary" android:contentDescription="펼치기" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 지도 컨트롤: 로봇 위치 중앙(로봇 모드에서 노출) / 중앙정렬. 시트 top 에 맞춰 이동. -->
+        <LinearLayout android:id="@+id/mapControls"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_gravity="bottom|end"
+            android:layout_marginEnd="14dp" android:layout_marginBottom="210dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRobotCenter"
+                style="@style/Button.MapControl" android:layout_marginBottom="9dp"
+                app:icon="@drawable/ic_robot" app:iconTint="@color/robot_purple"
+                android:visibility="gone" android:contentDescription="로봇 위치 중앙으로" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRecenter"
+                style="@style/Button.MapControl"
+                app:icon="@drawable/ic_my_location" app:iconTint="@color/accent_blue"
+                android:contentDescription="지도 중앙정렬" />
+        </LinearLayout>
+
+        <!-- 하단 시트 -->
+        <LinearLayout
+            android:id="@+id/bottomSheet"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/bg_sheet"
+            android:elevation="@dimen/elevation_sheet"
+            android:paddingHorizontal="16dp" android:paddingBottom="16dp"
+            app:behavior_hideable="false" app:behavior_peekHeight="@dimen/sheet_peek"
+            app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+            <View android:layout_width="@dimen/grabber_width" android:layout_height="@dimen/grabber_height"
+                android:layout_gravity="center_horizontal" android:layout_marginTop="10dp"
+                android:layout_marginBottom="12dp" android:background="@drawable/bg_grabber" />
+
+            <!-- 사용 시작(반납 모드에서 노출) -->
+            <LinearLayout android:id="@+id/useStartRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:padding="9dp" android:layout_marginBottom="11dp"
+                android:background="@drawable/bg_field" android:visibility="gone">
+                <ImageView android:layout_width="15dp" android:layout_height="15dp"
+                    android:src="@drawable/ic_clock" app:tint="@color/text_secondary" android:contentDescription="사용시작" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp" android:text="사용 시작" android:textSize="12.5sp" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/useStartVal" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:gravity="end" android:textSize="13.5sp" android:textStyle="bold"
+                    android:textColor="@color/text_primary" tools:text="오늘 13:40" />
+            </LinearLayout>
+
+            <!-- 요청 Tool  →  도착지/반납지 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout style="@style/Container.Field" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <ImageView android:id="@+id/toolSlotIcon" android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_marginEnd="9dp" android:src="@drawable/ic_tool_wind" app:tint="@color/robot_purple"
+                        android:contentDescription="Tool" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/toolSlotLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="요청 Tool" android:textSize="11sp" android:textColor="@color/text_secondary" />
+                        <TextView android:id="@+id/toolSlotVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textSize="15sp" android:textColor="@color/text_primary" tools:text="국소배기 a" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginHorizontal="6dp"
+                    android:src="@drawable/ic_arrow_right" app:tint="@color/border" android:contentDescription="→" />
+
+                <LinearLayout style="@style/Container.Field" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <View android:id="@+id/destDot" android:layout_width="10dp" android:layout_height="10dp"
+                        android:layout_marginEnd="9dp" android:background="@drawable/dot_blue" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/destLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="도착지" android:textSize="11sp" android:textColor="@color/text_secondary" />
+                        <TextView android:id="@+id/destVal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="선택" android:textSize="15sp" android:textColor="@color/text_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="14dp">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnBack"
+                    android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="10dp"
+                    android:insetTop="0dp" android:insetBottom="0dp" app:cornerRadius="26dp"
+                    app:backgroundTint="@color/surface_field" app:icon="@drawable/ic_chevron_left"
+                    app:iconTint="@color/accent_blue" app:iconPadding="0dp" android:contentDescription="뒤로가기" />
+                <!-- CTA: 요청하기/취소하기/수령 확인/반납 요청 — 코드에서 mode 별 라벨·색·활성 지정 -->
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnPrimary"
+                    style="@style/Button.Primary" android:layout_width="0dp" android:layout_weight="1"
+                    android:text="요청하기" android:enabled="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

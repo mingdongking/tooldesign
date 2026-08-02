@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 사용 현황 지도에서 Tool 마커 탭 시 뜨는 하단 상세 패널(툴팁 아님).
+     기본 visibility=gone, 코드에서 슬라이드업. 상태별 액션 버튼으로 해당 화면 진입. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="12dp"
+    android:visibility="gone"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+
+            <FrameLayout android:id="@+id/dIconWrap"
+                android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/bg_tool_icon_lg">
+                <ImageView android:id="@+id/dIcon" android:layout_width="21dp" android:layout_height="21dp"
+                    android:layout_gravity="center" android:src="@drawable/ic_tool_wind"
+                    android:contentDescription="카테고리" />
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="11dp" android:orientation="vertical">
+                <TextView android:id="@+id/dName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="@color/text_primary"
+                    tools:text="국소배기 c · 내 Tool" />
+                <TextView android:id="@+id/dSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textSize="12.5sp" android:textColor="@color/text_secondary"
+                    tools:text="국소배기 · 오늘 13:40~ 사용중" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/dBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingHorizontal="11dp" android:paddingVertical="5dp"
+                android:textSize="12sp" android:textStyle="bold" tools:text="예약중" />
+
+            <ImageButton android:id="@+id/dClose" android:layout_width="26dp" android:layout_height="26dp"
+                android:layout_marginStart="4dp" android:background="@android:color/transparent"
+                android:src="@drawable/ic_close" app:tint="@color/text_muted" android:contentDescription="닫기" />
+        </LinearLayout>
+
+        <!-- 상태별 액션(코드에서 라벨/색/이동 지정) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dAction"
+            style="@style/Button.Primary"
+            android:layout_width="match_parent" android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            tools:text="현황 보기" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

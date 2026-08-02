@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool 선택 그리드 아이템(3열). 선택 시 코드에서 stroke=accent_blue, bg=#EAF2FF 로 강조.
+     상태 라벨/아이콘 색은 status 에 따라 코드에서 지정(SPEC §2). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/tool_card_min_h"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/border"
+    app:strokeWidth="1.5dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="11dp">
+
+        <!-- 카테고리 아이콘 배경(상태색 bg) -->
+        <FrameLayout
+            android:id="@+id/iconWrap"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_tool_icon"> <!-- 코드에서 tint -->
+            <ImageView
+                android:id="@+id/toolIcon"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                tools:src="@drawable/ic_tool_wind"
+                android:contentDescription="카테고리" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/toolName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            tools:text="국소배기 a" />
+
+        <TextView
+            android:id="@+id/statusLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            tools:text="사용가능"
+            tools:textColor="@color/origin_green_dark" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

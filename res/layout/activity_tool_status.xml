@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool 사용 현황: 헤더 + 세그먼트(지도/리스트) + 상태 필터칩 + (지도 or 리스트) + 하단 상세 패널(view_tool_detail_sheet) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/surface_white">
+
+    <include layout="@layout/view_common_header" />
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingVertical="6dp"
+        android:text="Tool 사용 현황"
+        android:textSize="@dimen/text_title" android:textStyle="bold" android:textColor="@color/text_primary" />
+
+    <!-- 세그먼트 토글: 지도 / 리스트 -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/viewToggle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/screen_padding"
+        app:singleSelection="true" app:selectionRequired="true">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tabMap" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="지도" app:icon="@drawable/ic_map" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tabList" style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="리스트" app:icon="@drawable/ic_list" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <!-- 상태 필터 칩 (가로 스크롤). ChipGroup singleLine -->
+    <HorizontalScrollView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingVertical="8dp"
+        android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/statusFilter"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            app:singleLine="true" app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <!-- 지도 or 리스트 (하나만 보임) + 하단 상세 패널 -->
+    <FrameLayout
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:background="@color/map_land">
+
+        <!-- 커스텀 지도 뷰 (Tool 크레이트 마커를 직접 드로잉) -->
+        <FrameLayout
+            android:id="@+id/mapContainer"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+
+        <!-- 리스트 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/statusList"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:visibility="gone"
+            android:paddingHorizontal="@dimen/screen_padding"
+            android:clipToPadding="false"
+            tools:listitem="@layout/item_tool_status_row" />
+
+        <!-- 마커 탭 시 하단 상세 패널 (기본 gone, 슬라이드업) -->
+        <include
+            android:id="@+id/detailSheet"
+            layout="@layout/view_tool_detail_sheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingVertical="12dp"
+        android:background="@drawable/bg_top_hairline">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            android:layout_width="52dp" android:layout_height="52dp"
+            android:insetTop="0dp" android:insetBottom="0dp" app:cornerRadius="26dp"
+            app:backgroundTint="@color/surface_field" app:icon="@drawable/ic_chevron_left"
+            app:iconTint="@color/accent_blue" app:iconPadding="0dp" android:contentDescription="뒤로가기" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:text="Tool을 탭하면 아래에 상세·액션이 떠요"
+            android:textSize="13sp" android:textColor="@color/text_secondary" />
+    </LinearLayout>
+</LinearLayout>

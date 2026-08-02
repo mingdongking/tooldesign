@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool 선택: 헤더 + 타이틀 + (요청가능로봇/사용현황 진입) + 3열 그리드 + 하단 선택 Tool·CTA -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/surface_white">
+
+    <!-- 공통 헤더는 include(예: @layout/view_common_header) 로 재사용 권장 -->
+    <include layout="@layout/view_common_header" />
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="6dp"
+        android:text="원하는 Tool을 선택하세요"
+        android:textSize="@dimen/text_title" android:textColor="@color/text_primary"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="3dp"
+        android:text="요청은 1회 1번 가능해요"
+        android:textSize="12.5sp" android:textColor="@color/text_secondary" />
+
+    <!-- 요청 가능 로봇 배지 + 사용 현황 진입 -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/robotCountBadge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+            android:background="@drawable/bg_badge_green"
+            android:textSize="12sp" android:textStyle="bold"
+            android:textColor="@color/origin_green_dark"
+            tools:text="요청 가능 로봇 3대" />
+
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToolStatus"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content" android:layout_height="34dp"
+            android:insetTop="0dp" android:insetBottom="0dp"
+            android:text="Tool 사용 현황"
+            android:textSize="12.5sp"
+            app:icon="@drawable/ic_chevron_right" app:iconGravity="textEnd"
+            app:cornerRadius="17dp" />
+    </LinearLayout>
+
+    <!-- 3열 그리드 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/toolGrid"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="10dp"
+        android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:spanCount="3"
+        tools:listitem="@layout/item_tool_card" />
+
+    <!-- 하단: 선택 Tool 슬롯 + CTA -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="13dp" android:paddingBottom="16dp"
+        android:background="@drawable/bg_top_hairline">
+
+        <LinearLayout
+            style="@style/Container.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <FrameLayout android:id="@+id/selIconWrap"
+                android:layout_width="30dp" android:layout_height="30dp"
+                android:background="@drawable/bg_tool_icon">
+                <ImageView android:id="@+id/selIcon" android:layout_width="17dp" android:layout_height="17dp"
+                    android:layout_gravity="center" android:src="@drawable/ic_tool_wind"
+                    android:contentDescription="선택 Tool" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="9dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="선택한 Tool" android:textSize="11sp" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/selName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="선택" android:textSize="15sp" android:textColor="@color/text_muted" />
+            </LinearLayout>
+            <TextView android:id="@+id/selBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:visibility="gone" android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+                android:textSize="12sp" android:textStyle="bold" tools:text="사용가능" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="12dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBack"
+                android:layout_width="52dp" android:layout_height="52dp"
+                android:layout_marginEnd="10dp" android:insetTop="0dp" android:insetBottom="0dp"
+                app:cornerRadius="26dp" app:backgroundTint="@color/surface_field"
+                app:icon="@drawable/ic_chevron_left" app:iconTint="@color/accent_blue" app:iconPadding="0dp"
+                android:contentDescription="뒤로가기" />
+            <!-- CTA: 코드에서 status 별 라벨/색 지정. 미선택 시 enabled=false -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPrimary"
+                style="@style/Button.Primary"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:text="Tool을 선택하세요"
+                android:enabled="false" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
